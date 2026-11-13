@@ -4,14 +4,14 @@ using namespace std;
 class Solution {
 public:
     vector<int> twoSum(vector<int>& nums, int target) {
-        // map<数值大小，索引>
-        unordered_map<int,int> valToIndex;
+        unordered_map<int,int> st; //<数值大小,索引>
         for(int i=0;i<nums.size();i++){
-            int need=target -nums[i];
-            if(valToIndex.find(need)!=valToIndex.end()){
-                return {valToIndex[need],i};
+            int want=target-nums[i];
+            if(st.find(want)!=st.end()){
+                // return {i,st.find(want)->second};
+                return {i,st[want]};
             }
-            valToIndex[nums[i]]=i;
+            st[nums[i]]=i;
         }
         return {};
     }
