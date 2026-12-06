@@ -12,7 +12,7 @@ public:
     bool insert(int val) {
         if(temp.count(val))
             return false;
-        temp[val]=arr.size()-1;
+        temp[val]=arr.size();
         arr.push_back(val);
         return true;
     }
