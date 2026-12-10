@@ -13,35 +13,49 @@ import fitz
 ROOT = Path(r"D:\Study\新一代康复训练")
 BUILD = ROOT / ".pdf_build"
 BUILD.mkdir(exist_ok=True)
-OUT = ROOT / "新一代康复训练-学习笔记-A4打印版.pdf"
+MODE = os.environ.get("BOOK_MODE", "single").strip().lower()
+OUT = ROOT / ("新一代康复训练-学习笔记-A4双面装订版.pdf" if MODE == "duplex"
+              else "新一代康复训练-学习笔记-A4打印版.pdf")
 BOOK_TITLE = "新一代康复训练"
 BOOK_SUB = "C++ 算法学习笔记 · 全书合集"
 
-CHAPTERS = [
-    ("哈希相关",       "哈希表与哈希技巧",  "哈希函数设计、容器选型、原地哈希（索引映射）与高频题解。"),
-    ("链表技巧",       "链表与指针技巧",    "指针底层心智模型、虚拟头节点、区间翻转与递归拼接。"),
-    ("栈与队列",       "栈与队列",          "单调栈三大模板、string 模拟栈、精度与排序细节。"),
-    ("堆",             "堆与优先队列",      "Top K、数据流第 K 大、对顶堆求中位数、多路归并。"),
-    ("二叉树基础",     "二叉树基础遍历",    "DFS / BFS 框架与层序遍历的通用写法。"),
-    ("二叉树递归遍历", "二叉树递归思维",    "「遍历」与「分解问题」两大递归思维与高频题。"),
-    ("二叉搜索树",     "二叉搜索树",        "BST 性质、验证、构造与区间边界处理。"),
-    ("图",             "图论算法",          "图遍历、环检测、二分图、拓扑排序、并查集与最小生成树。"),
-    ("回溯算法",       "回溯算法",          "排列 / 组合 / 子集框架、去重剪枝与 N 皇后、数独。"),
-    ("",               "动态规划",          "五步曲、六大模型与八大母题（含完整 AC 代码）。"),
+# 书的结构：做题笔记章节在前，用法速查作为附录放在最后。
+# docs 元素：(文件夹, 文件名[, 显示标题覆盖])；文件夹为 "@build" 表示 .pdf_build 下的合并稿。
+BOOK = [
+    {"title": "哈希表与哈希技巧", "desc": "哈希函数设计、容器选型、原地哈希（索引映射）、摩尔投票与高频题解。",
+     "docs": [("哈希相关", "code_artifact (8).md")]},
+    {"title": "链表与指针技巧", "desc": "指针底层心智模型、虚拟头节点、区间翻转与递归拼接。",
+     "docs": [("链表技巧", "c_k.md")]},
+    {"title": "栈与队列", "desc": "单调栈三大模板、string 模拟栈、精度与排序细节。",
+     "docs": [("栈与队列", "code_artifact (5).md")]},
+    {"title": "堆与优先队列", "desc": "Top K、数据流第 K 大、对顶堆求中位数、多路归并。",
+     "docs": [("堆", "code_artifact.md")]},
+    {"title": "二叉树基础遍历", "desc": "DFS / BFS 框架与层序遍历的通用写法。",
+     "docs": [("二叉树基础", "dfs_bfs.md")]},
+    {"title": "二叉树递归思维", "desc": "「遍历」与「分解问题」两大递归思维与高频题。",
+     "docs": [("二叉树递归遍历", "code_artifact (1).md")]},
+    {"title": "二叉搜索树", "desc": "BST 性质、验证、构造与区间边界处理。",
+     "docs": [("二叉搜索树", "bst.md")]},
+    {"title": "图论算法", "desc": "图遍历、环检测、二分图、拓扑排序、并查集与最小生成树。",
+     "docs": [("图", "BFS&DFS模板.md", "BFS / DFS 模板：所有可能的路径（797）"),
+              ("图", "mst.md")]},
+    {"title": "网格 DFS", "desc": "二维网格 FloodFill（淹没法）模板、边界预处理与岛屿系列（200 / 695 / 1254）。",
+     "docs": [("深度优先", "dfs.md")]},
+    {"title": "最短路径", "desc": "Dijkstra / Bellman-Ford / SPFA / Floyd 选型、建图与板子题。",
+     "docs": [("最短路径", "code_artifact (6).md")]},
+    {"title": "回溯算法", "desc": "子集 / 组合 / 排列 / 分割四大变体与棋盘网格约束（14 题）。",
+     "docs": [("回溯算法", "code_artifact (7).md")]},
+    {"title": "动态规划", "desc": "五步曲、六大模型、八大母题，以及新增的模板库与多解法进阶笔记。",
+     "docs": [("@build", "dp_merged.md", "算法学习笔记：动态规划（DP）核心心法与模板全集")]},
+    {"title": "C++ 用法速查", "desc": "容器、算法与语法层面的查阅手册，考前翻这几页就够。",
+     "appendix": True,
+     "docs": [("哈希相关", "cpp_unordered_map_complete_guide.md"),
+              ("堆", "priority_queue.md"),
+              ("栈与队列", "sort完整用法&lambda.md"),
+              ("链表技巧", "指针简单笔记.md"),
+              ("哈希相关", "sring.md", "string 常用 API 速记")]},
 ]
-
-FILE_ORDER = {
-    "哈希相关": ["code_artifact (3).md", "cpp_unordered_map_complete_guide.md", "sring.md"],
-    "链表技巧": ["c_k.md", "指针简单笔记.md"],
-    "栈与队列": ["code_artifact (5).md", "sort完整用法&lambda.md"],
-    "堆": ["code_artifact.md", "priority_queue.md"],
-    "二叉树基础": ["dfs_bfs.md"],
-    "二叉树递归遍历": ["code_artifact (1).md"],
-    "二叉搜索树": ["bst.md"],
-    "图": ["BFS&DFS模板.md", "mst.md"],
-    "回溯算法": ["code_artifact (4).md"],
-    "": ["dp.md"],
-}
+MERGED_DOCS = [("动态规划", "code_artifact (10).md")]
 
 BT = chr(96) * 3
 HL_FMT = HtmlFormatter(nowrap=True, style="friendly")
@@ -133,24 +147,74 @@ def doc_title(raw, fallback):
     return clean_title(fallback)
 
 
+def demote_headings(text):
+    """Push every h2..h5 down one level (used when appending notes under a bridge heading)."""
+    out = []
+    in_fence = False
+    for line in text.split("\n"):
+        if line.strip().startswith(BT):
+            in_fence = not in_fence
+            out.append(line)
+            continue
+        if not in_fence:
+            m = re.match(r"^(#{2,5})\s+(\S.*)$", line)
+            if m:
+                line = "#" * (len(m.group(1)) + 1) + " " + m.group(2)
+        out.append(line)
+    return "\n".join(out)
+
+
+def prepare_dp_merged():
+    """Keep the original DP summary and append the newer DP notes underneath it."""
+    base_path = ROOT / "dp.md"
+    base = read_md(base_path)
+    extra_parts = []
+    for folder, fname in MERGED_DOCS:
+        p = ROOT / folder / fname
+        if not p.exists():
+            continue
+        txt = read_md(p)
+        txt = re.sub(r"^#\s+.*?\n", "", txt, count=1)      # drop the extra file's own h1
+        extra_parts.append(demote_headings(txt).strip())
+    if not extra_parts:
+        merged = base
+    else:
+        bridge = "## 续篇 · 核心模板库与多解法进阶（新增）"
+        merged = base.rstrip() + "\n\n" + bridge + "\n\n" + "\n\n".join(extra_parts) + "\n"
+    out = BUILD / "dp_merged.md"
+    out.write_text(merged, encoding="utf-8")
+    return out
+
+
+def resolve_doc(spec):
+    folder, fname = spec[0], spec[1]
+    override = spec[2] if len(spec) > 2 else None
+    if folder == "@build":
+        p = BUILD / fname
+        display_folder = ""
+    else:
+        p = (ROOT / folder / fname) if folder else (ROOT / fname)
+        display_folder = folder
+    raw = read_md(p)
+    return {"folder": display_folder, "fname": fname, "path": p, "raw": raw,
+            "title": clean_title(override) if override else doc_title(raw, fname[:-3])}
+
+
 def build_sections():
+    prepare_dp_merged()
     chapters = []
-    for idx, (folder, ctitle, cdesc) in enumerate(CHAPTERS, start=1):
-        if folder:
-            order = FILE_ORDER.get(folder, [])
-            names = [f for f in order if (ROOT / folder / f).exists()]
-            for f in sorted(os.listdir(ROOT / folder)):
-                if f.endswith(".md") and f not in names:
-                    names.append(f)
-            paths = [(folder, f, ROOT / folder / f) for f in names]
-        else:
-            paths = [("", f, ROOT / f) for f in FILE_ORDER.get("", [])]
-        docs = []
-        for folder2, fname, p in paths:
-            raw = read_md(p)
-            docs.append({"folder": folder2, "fname": fname, "path": p, "raw": raw,
-                         "title": doc_title(raw, fname[:-3])})
-        chapters.append({"num": idx, "folder": folder, "title": ctitle, "desc": cdesc, "docs": docs})
+    num = 0
+    for conf in BOOK:
+        is_appendix = bool(conf.get("appendix"))
+        if not is_appendix:
+            num += 1
+        chapters.append({
+            "num": num,
+            "appendix": is_appendix,
+            "title": conf["title"],
+            "desc": conf["desc"],
+            "docs": [resolve_doc(s) for s in conf["docs"]],
+        })
     return chapters
 
 
@@ -243,26 +307,38 @@ def section_body_html(doc, seq):
     return out
 
 
-def assemble_body(chapters):
+def assemble_body(chapters, fillers=()):
     parts, toc_entries = [], []
     stats = {"code_blocks": 0, "chars": 0, "docs": 0, "code_lines": 0}
     seq = [1]
-    for ch in chapters:
+    for ch_index, ch in enumerate(chapters):
+        if ch_index in fillers:
+            parts.append('<div class="filler"></div>')
         cmarker = "M%d" % seq[0]; seq[0] += 1
         ch["marker"] = cmarker
-        toc_entries.append({"level": 1, "text": "第 %d 章　%s" % (ch["num"], ch["title"]), "marker": cmarker})
-        items = "".join('<li><span class="cn">%d.%d</span>%s</li>' % (ch["num"], i + 1, html.escape(d["title"]))
+        if ch["appendix"]:
+            ch["head"] = "附录"
+            ch["chlabel"] = "APPENDIX"
+            ch["docprefix"] = "A"
+            toc_text = "附录　%s" % ch["title"]
+        else:
+            ch["head"] = "第 %d 章" % ch["num"]
+            ch["chlabel"] = "CHAPTER %02d" % ch["num"]
+            ch["docprefix"] = "%d" % ch["num"]
+            toc_text = "第 %d 章　%s" % (ch["num"], ch["title"])
+        toc_entries.append({"level": 1, "text": toc_text, "marker": cmarker})
+        items = "".join('<li><span class="cn">%s.%d</span>%s</li>' % (ch["docprefix"], i + 1, html.escape(d["title"]))
                         for i, d in enumerate(ch["docs"]))
         parts.append(
             '<section class="chapter"><div class="chinner">'
-            '<div class="chlabel">CHAPTER %02d</div>'
+            '<div class="chlabel">%s</div>'
             '<h1 class="chtitle"><span class="pm">[[[%s]]]</span>%s</h1>'
             '<div class="chrule"></div>'
             '<p class="chdesc">%s</p><ul class="chlist">%s</ul>'
-            '</div></section>' % (ch["num"], cmarker, html.escape(ch["title"]), html.escape(ch["desc"]), items))
+            '</div></section>' % (ch["chlabel"], cmarker, html.escape(ch["title"]), html.escape(ch["desc"]), items))
 
         for i, doc in enumerate(ch["docs"]):
-            doc["label"] = "%d.%d" % (ch["num"], i + 1)
+            doc["label"] = "%s.%d" % (ch["docprefix"], i + 1)
             smarker = "M%d" % seq[0]; seq[0] += 1
             doc["marker"] = smarker
             toc_entries.append({"level": 2, "text": "%s　%s" % (doc["label"], doc["title"]), "marker": smarker})
@@ -282,7 +358,8 @@ def assemble_body(chapters):
             for h in doc["heads"]:
                 if h["level"] == 2:
                     toc_entries.append({"level": 3, "text": h["text"], "marker": h["marker"]})
-    stats["chapters"] = len(chapters)
+    stats["chapters"] = sum(1 for c in chapters if not c["appendix"])
+    stats["appendix"] = sum(1 for c in chapters if c["appendix"])
     return "".join(parts), toc_entries, stats
 
 
@@ -372,9 +449,22 @@ def pygments_css():
     return HtmlFormatter(style="friendly").get_style_defs(".hl")
 
 
+DUPLEX_PAGE_CSS = """@page { size: A4; margin: 20mm 13mm 17mm 20mm; }
+@page :left  { margin-left: 13mm; margin-right: 20mm; }
+@page :right { margin-left: 20mm; margin-right: 13mm; }
+.filler { break-before: page; height: 0; margin: 0; padding: 0; line-height: 0; }"""
+
+
+def page_css(css_extra):
+    base = BASE_CSS
+    if MODE == "duplex":
+        base = base.replace("@page { size: A4; margin: 20mm 17mm 17mm 17mm; }", DUPLEX_PAGE_CSS)
+    return base + pygments_css() + css_extra
+
+
 def page_html(css_extra, body):
     return ('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><style>'
-            + BASE_CSS + pygments_css() + css_extra + "</style></head><body>" + body + "</body></html>")
+            + page_css(css_extra) + "</style></head><body>" + body + "</body></html>")
 
 
 def render(pw, html_str, out_pdf):
@@ -443,7 +533,7 @@ def cover_html(stats, npages):
     body = ('<div class="cover"><div class="frame"></div>'
             '<div class="kicker">C++  ALGORITHM  NOTES</div>'
             '<div class="t1">%s</div><div class="t2">%s</div><div class="rule"></div>'
-            '<div class="lead">把散落在十个目录里的 Markdown 笔记整理成一本可以直接摊在桌上、'
+            '<div class="lead">把散落在各个目录里的 Markdown 笔记整理成一本可以直接摊在桌上、'
             '边写边翻的书：统一版式、代码高亮、目录页码、页脚编号，A4 单面打印即可装订。</div>'
             '<div class="stats"><div class="row">'
             '<div class="item"><div class="n">%d</div><div class="l">章　CHAPTERS</div></div>'
@@ -451,9 +541,12 @@ def cover_html(stats, npages):
             '<div class="item"><div class="n">%d</div><div class="l">代码块　SNIPPETS</div></div>'
             '<div class="item"><div class="n">%d</div><div class="l">页　PAGES</div></div>'
             '</div></div>'
-            '<div class="foot"><span>%s · A4 PRINT EDITION</span><span>共 %d 页　·　YG</span></div></div>'
-            % (html.escape(BOOK_TITLE), html.escape(BOOK_SUB), stats["chapters"], stats["docs"],
-               stats["code_blocks"], npages, today, npages))
+            '<div class="foot"><span>%s · %s</span><span>共 %d 页　·　YG</span></div></div>'
+            % (html.escape(BOOK_TITLE), html.escape(BOOK_SUB),
+               stats["chapters"] + stats.get("appendix", 0), stats["docs"],
+               stats["code_blocks"], npages,
+               "A4 DUPLEX EDITION" if MODE == "duplex" else "A4 PRINT EDITION",
+               today, npages))
     return page_html(css, body)
 
 
@@ -477,58 +570,103 @@ def colophon_html(stats, npages):
     body = (
         '<div class="page"><div class="mark">· · ·</div><div class="end">本 册 完</div>'
         '<div class="rule"></div>'
-        '<div class="meta">%d 章　·　%d 篇笔记　·　%d 段代码　·　共 %d 页</div>'
+        '<div class="meta">%s　·　%d 篇笔记　·　%d 段代码　·　共 %d 页</div>'
         '<div class="note">正文 宋体 10.4pt　·　标题 微软雅黑　·　代码 Consolas 8.4pt<br>'
         '排版流程 Markdown → HTML → PDF（markdown-it + Pygments + Chromium）</div>'
-        '<div class="note" style="margin-top:6mm">打印建议：A4 单面、缩放 100%%（勿选「适合页面」），'
-        '左侧装订留 15mm 边距。</div>'
+        '<div class="note" style="margin-top:6mm">%s</div>'
         '<div class="date">%s</div></div>'
-        % (stats["chapters"], stats["docs"], stats["code_blocks"], npages, today)
+        % (("%d 章 + 附录" % stats["chapters"]) if stats.get("appendix") else ("%d 章" % stats["chapters"]),
+           stats["docs"], stats["code_blocks"], npages,
+           ("打印建议：A4 双面、长边翻转（Flip on long edge）、缩放 100%%（勿选「适合页面」）；"
+            "内边 20mm 已留装订位置，胶装或打孔都够。") if MODE == "duplex" else
+           ("打印建议：A4 单面、缩放 100%%（勿选「适合页面」），左侧装订留 15mm 边距。"),
+           today)
     )
     return page_html(css, body)
 
 
+def render_body_pass(pw, chapters, fillers):
+    html_str, toc_entries, stats = assemble_body(chapters, fillers)
+    full = page_html("", html_str)
+    (BUILD / "body_full.html").write_text(full, encoding="utf-8")
+    render(pw, full, BUILD / "body.pdf")
+    doc = fitz.open(str(BUILD / "body.pdf"))
+    pages, blanks = {}, []
+    for pno in range(len(doc)):
+        text = doc[pno].get_text()
+        if not text.strip():
+            blanks.append(pno + 1)
+        for m in re.finditer(r"\[\[\[(M\d+)\]\]\]", text):
+            pages.setdefault(m.group(1), pno + 1)
+    npages = len(doc)
+    doc.close()
+    return pages, npages, toc_entries, stats, blanks
+
+
+def plan_recto_starts(pw, chapters):
+    """Measure pagination and place blank pages so every chapter opens on a recto."""
+    fillers = set()
+    pages, npages, entries, stats, blanks = {}, 0, [], {}, []
+    toc_pages, front = 0, 0
+    for _ in range(4):
+        pages, npages, entries, stats, blanks = render_body_pass(pw, chapters, fillers)
+        render(pw, toc_html(entries, pages), BUILD / "toc.pdf")
+        toc_pages = len(fitz.open(str(BUILD / "toc.pdf")))
+        front = 1 + toc_pages + (1 if (1 + toc_pages) % 2 else 0)
+        planned, extra = set(), 0
+        for idx, ch in enumerate(chapters):
+            p = pages.get(ch["marker"])
+            if p is None:
+                continue
+            if (front + p + extra) % 2 == 0:      # lands on a verso -> push one page
+                planned.add(idx)
+                extra += 1
+        if planned == fillers:
+            break
+        fillers = planned
+    return pages, npages, entries, stats, blanks, fillers, toc_pages, front
+
+
 def main():
     chapters = build_sections()
-    body_html_str, toc_entries, stats = assemble_body(chapters)
-    print("chapters=%d docs=%d toc_entries=%d code_blocks=%d chars=%d"
-          % (stats["chapters"], stats["docs"], len(toc_entries), stats["code_blocks"], stats["chars"]))
-
     with sync_playwright() as pw:
-        print("rendering body ...")
-        full = page_html("", body_html_str)
-        (BUILD / "body_full.html").write_text(full, encoding="utf-8")
-        render(pw, full, BUILD / "body.pdf")
+        if MODE == "duplex":
+            pages, body_pages, toc_entries, stats, blanks, fillers, toc_pages, front = plan_recto_starts(pw, chapters)
+            print("fillers before chapters:", sorted(i + 1 for i in fillers))
+        else:
+            pages, body_pages, toc_entries, stats, blanks = render_body_pass(pw, chapters, set())
+            print("rendering toc ...")
+            render(pw, toc_html(toc_entries, pages), BUILD / "toc.pdf")
+            toc_pages = len(fitz.open(str(BUILD / "toc.pdf")))
+            front = 1 + toc_pages
 
-        doc = fitz.open(str(BUILD / "body.pdf"))
-        body_pages = len(doc)
-        pages = {}
-        for pno in range(body_pages):
-            for m in re.finditer(r"\[\[\[(M\d+)\]\]\]", doc[pno].get_text()):
-                pages.setdefault(m.group(1), pno + 1)
-        doc.close()
+        front_blank = front - 1 - toc_pages
+        print("chapters=%d docs=%d toc=%d(code %d) body=%d toc=%d front=%d"
+              % (stats["chapters"] + stats.get("appendix", 0), stats["docs"], len(toc_entries),
+                 stats["code_blocks"], body_pages, toc_pages, front))
+
         missing = [e for e in toc_entries if e["marker"] not in pages]
-        print("body pages=%d markers=%d missing=%d" % (body_pages, len(pages), len(missing)))
-        for e in missing[:8]:
-            print("  MISS", e["marker"], e["text"][:40])
+        if missing:
+            print("MISSING markers:", len(missing))
 
-        print("rendering toc ...")
-        render(pw, toc_html(toc_entries, pages), BUILD / "toc.pdf")
-        toc_pages = len(fitz.open(str(BUILD / "toc.pdf")))
-        print("toc pages:", toc_pages)
-
-        total_pages = 1 + toc_pages + body_pages + 1
-        print("rendering cover ...")
+        total_pages = 1 + toc_pages + front_blank + body_pages + 1
+        if total_pages % 2:
+            total_pages += 1
+        print("rendering cover / colophon ...")
         render(pw, cover_html(stats, total_pages), BUILD / "cover.pdf")
-        print("rendering colophon ...")
         render(pw, colophon_html(stats, total_pages), BUILD / "colophon.pdf")
 
     merged = fitz.open()
     cover_doc = fitz.open(str(BUILD / "cover.pdf")); merged.insert_pdf(cover_doc)
     toc_doc = fitz.open(str(BUILD / "toc.pdf")); merged.insert_pdf(toc_doc)
+    W, H = fitz.paper_size("a4")
+    if front_blank:
+        merged.new_page(-1, width=W, height=H)
     body_doc = fitz.open(str(BUILD / "body.pdf")); merged.insert_pdf(body_doc)
     colo_doc = fitz.open(str(BUILD / "colophon.pdf")); merged.insert_pdf(colo_doc)
-    front = len(cover_doc) + len(toc_doc)
+    if len(merged) % 2:
+        merged.new_page(-1, width=W, height=H)
+    front = len(cover_doc) + len(toc_doc) + front_blank
 
     marker_pages = {}
     for pno in range(len(body_doc)):
@@ -555,33 +693,78 @@ def main():
     font = fitz.Font(fontfile=font_file)
     W, H = fitz.paper_size("a4")
     MX = 48.2
+    GRAY = (0.45, 0.50, 0.56)
+    LIGHT = (0.64, 0.68, 0.72)
+    RULE = (0.84, 0.88, 0.92)
+    blank_set = set(blanks)
     for i in range(len(body_doc)):
+        if (i + 1) in blank_set:          # inserted blank page: keep it clean
+            continue
         page = merged[front + i]
         ch, d = context_for(i + 1)
-        left = ("第 %d 章 · %s" % (ch["num"], ch["title"])) if ch else ""
+        left = ("%s · %s" % (ch["head"], ch["title"])) if ch else ""
         right = d["title"] if d else ""
-        page.insert_text((MX, 44), left, fontname="Hea", fontfile=font_file, fontsize=7.5,
-                         color=(0.45, 0.50, 0.56))
-        if right:
-            rw = font.text_length(right, fontsize=7.5)
-            page.insert_text((W - MX - rw, 44), right, fontname="Hea", fontfile=font_file,
-                             fontsize=7.5, color=(0.45, 0.50, 0.56))
-        page.draw_line(fitz.Point(MX, 50), fitz.Point(W - MX, 50), color=(0.84, 0.88, 0.92), width=0.5)
-
-        page.insert_text((MX, H - 30), BOOK_TITLE + " · 算法学习笔记", fontname="Hea",
-                         fontfile=font_file, fontsize=7.0, color=(0.64, 0.68, 0.72))
         num = str(i + 1)
-        tw = font.text_length(num, fontsize=8.6)
-        page.insert_text(((W - tw) / 2, H - 30), num, fontname="Hea", fontfile=font_file,
-                         fontsize=8.6, color=(0.28, 0.34, 0.40))
-        total = "共 %d 页" % len(body_doc)
-        tw2 = font.text_length(total, fontsize=7.0)
-        page.insert_text((W - MX - tw2, H - 30), total, fontname="Hea", fontfile=font_file,
-                         fontsize=7.0, color=(0.64, 0.68, 0.72))
+
+        if MODE == "duplex":
+            recto = (front + i + 1) % 2 == 1
+            inner = 56.69 if recto else W - 56.69        # 20mm binding edge
+            outer = W - 36.85 if recto else 36.85        # 13mm cut edge
+            if left:
+                if recto:
+                    page.insert_text((inner, 44), left, fontname="Hea", fontfile=font_file,
+                                     fontsize=7.5, color=GRAY)
+                else:
+                    lw = font.text_length(left, fontsize=7.5)
+                    page.insert_text((inner - lw, 44), left, fontname="Hea", fontfile=font_file,
+                                     fontsize=7.5, color=GRAY)
+            if right:
+                rw = font.text_length(right, fontsize=7.5)
+                if recto:
+                    page.insert_text((outer - rw, 44), right, fontname="Hea", fontfile=font_file,
+                                     fontsize=7.5, color=GRAY)
+                else:
+                    page.insert_text((outer, 44), right, fontname="Hea", fontfile=font_file,
+                                     fontsize=7.5, color=GRAY)
+            page.draw_line(fitz.Point(min(inner, outer), 50), fitz.Point(max(inner, outer), 50),
+                           color=RULE, width=0.5)
+
+            name = BOOK_TITLE + " · 算法学习笔记"
+            nw = font.text_length(name, fontsize=7.0)
+            if recto:
+                page.insert_text((inner, H - 30), name, fontname="Hea", fontfile=font_file,
+                                 fontsize=7.0, color=LIGHT)
+            else:
+                page.insert_text((inner - nw, H - 30), name, fontname="Hea", fontfile=font_file,
+                                 fontsize=7.0, color=LIGHT)
+            tw = font.text_length(num, fontsize=8.6)
+            if recto:
+                page.insert_text((outer - tw, H - 30), num, fontname="Hea", fontfile=font_file,
+                                 fontsize=8.6, color=(0.28, 0.34, 0.40))
+            else:
+                page.insert_text((outer, H - 30), num, fontname="Hea", fontfile=font_file,
+                                 fontsize=8.6, color=(0.28, 0.34, 0.40))
+        else:
+            page.insert_text((MX, 44), left, fontname="Hea", fontfile=font_file, fontsize=7.5, color=GRAY)
+            if right:
+                rw = font.text_length(right, fontsize=7.5)
+                page.insert_text((W - MX - rw, 44), right, fontname="Hea", fontfile=font_file,
+                                 fontsize=7.5, color=GRAY)
+            page.draw_line(fitz.Point(MX, 50), fitz.Point(W - MX, 50), color=RULE, width=0.5)
+
+            page.insert_text((MX, H - 30), BOOK_TITLE + " · 算法学习笔记", fontname="Hea",
+                             fontfile=font_file, fontsize=7.0, color=LIGHT)
+            tw = font.text_length(num, fontsize=8.6)
+            page.insert_text(((W - tw) / 2, H - 30), num, fontname="Hea", fontfile=font_file,
+                             fontsize=8.6, color=(0.28, 0.34, 0.40))
+            total = "共 %d 页" % len(body_doc)
+            tw2 = font.text_length(total, fontsize=7.0)
+            page.insert_text((W - MX - tw2, H - 30), total, fontname="Hea", fontfile=font_file,
+                             fontsize=7.0, color=LIGHT)
 
     outline = [[1, BOOK_TITLE + " " + BOOK_SUB.replace(" · ", " "), 1]]
     for ch in chapters:
-        outline.append([1, "第 %d 章 %s" % (ch["num"], ch["title"]), front + marker_pages.get(ch["marker"], 1)])
+        outline.append([1, "%s %s" % (ch["head"], ch["title"]), front + marker_pages.get(ch["marker"], 1)])
         for d in ch["docs"]:
             outline.append([2, "%s %s" % (d["label"], d["title"]), front + marker_pages.get(d["marker"], 1)])
     merged.set_toc(outline)
